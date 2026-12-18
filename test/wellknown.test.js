@@ -112,6 +112,14 @@ test('wellknown', function(t) {
         ]
         ]
     });
+    t.deepEqual(parse('GEOMETRYCOLLECTION (POINT (0 0), MULTIPOINT ((1 2), (3 4)), POINT (5 6))'), {
+        type: 'GeometryCollection',
+        geometries: [
+            { type: 'Point', coordinates: [0, 0] },
+            { type: 'MultiPoint', coordinates: [[1, 2], [3, 4]] },
+            { type: 'Point', coordinates: [5, 6] }
+        ]
+    });
     t.deepEqual(parse('MULTIPOINT (0 0, 2 3)'), {
         type: 'MultiPoint',
         coordinates: [[0, 0], [2, 3]]
