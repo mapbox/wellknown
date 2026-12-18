@@ -127,13 +127,20 @@ function parse (input) {
   function multipoint () {
     if (!$(/^(multipoint)/i)) return null;
     white();
-    var newCoordsFormat = _
-      .substring(_.indexOf('(') + 1, _.length - 1)
-      .replace(/\(/g, '')
-      .replace(/\)/g, '');
-    _ = 'MULTIPOINT (' + newCoordsFormat + ')';
-    var c = multicoords();
-    if (!c) return null;
+    if (!$(/^\(/)) return null;
+    var c = [];
+    do {
+      white();
+      var wrapped = $(/^\(/);
+      white();
+      var tuple = $(tuples);
+      if (!tuple) return null;
+      c.push(tuple.split(/\s/g).map(parseFloat));
+      white();
+      if (wrapped && !$(/^\)/)) return null;
+      white();
+    } while ($(/^,/));
+    if (!$(/^\)/)) return null;
     white();
     return {
       type: 'MultiPoint',
