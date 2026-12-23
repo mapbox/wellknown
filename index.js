@@ -44,6 +44,11 @@ function parse (input) {
 
   function white () { $(/^\s*/); }
 
+  function empty () {
+    white();
+    return !!$(/^empty\b/i);
+  }
+
   function multicoords () {
     white();
     var depth = 0;
@@ -112,6 +117,7 @@ function parse (input) {
 
   function point () {
     if (!$(/^(point(\sz)?)/i)) return null;
+    if (empty()) return { type: 'Point', coordinates: [] };
     white();
     if (!$(/^(\()/)) return null;
     var c = coords();
@@ -126,6 +132,7 @@ function parse (input) {
 
   function multipoint () {
     if (!$(/^(multipoint)/i)) return null;
+    if (empty()) return { type: 'MultiPoint', coordinates: [] };
     white();
     var newCoordsFormat = _
       .substring(_.indexOf('(') + 1, _.length - 1)
@@ -143,6 +150,7 @@ function parse (input) {
 
   function multilinestring () {
     if (!$(/^(multilinestring)/i)) return null;
+    if (empty()) return { type: 'MultiLineString', coordinates: [] };
     white();
     var c = multicoords();
     if (!c) return null;
@@ -155,6 +163,7 @@ function parse (input) {
 
   function linestring () {
     if (!$(/^(linestring(\sz)?)/i)) return null;
+    if (empty()) return { type: 'LineString', coordinates: [] };
     white();
     if (!$(/^(\()/)) return null;
     var c = coords();
@@ -168,6 +177,7 @@ function parse (input) {
 
   function polygon () {
     if (!$(/^(polygon(\sz)?)/i)) return null;
+    if (empty()) return { type: 'Polygon', coordinates: [] };
     white();
     var c = multicoords();
     if (!c) return null;
@@ -179,6 +189,7 @@ function parse (input) {
 
   function multipolygon () {
     if (!$(/^(multipolygon)/i)) return null;
+    if (empty()) return { type: 'MultiPolygon', coordinates: [] };
     white();
     var c = multicoords();
     if (!c) return null;
@@ -193,6 +204,7 @@ function parse (input) {
     var geometry;
 
     if (!$(/^(geometrycollection)/i)) return null;
+    if (empty()) return { type: 'GeometryCollection', geometries: [] };
     white();
 
     if (!$(/^(\()/)) return null;
@@ -248,6 +260,24 @@ function stringify (gj) {
   }
 
   function wrapParens (s) { return '(' + s + ')'; }
+
+  // Empty geometries use the EMPTY keyword, e.g. MULTIPOLYGON EMPTY,
+  // rather than empty parentheses, which do not parse back.
+  var emptyWKT = {
+    Point: 'POINT EMPTY',
+    LineString: 'LINESTRING EMPTY',
+    Polygon: 'POLYGON EMPTY',
+    MultiPoint: 'MULTIPOINT EMPTY',
+    MultiPolygon: 'MULTIPOLYGON EMPTY',
+    MultiLineString: 'MULTILINESTRING EMPTY'
+  };
+  if (emptyWKT[gj.type] && Array.isArray(gj.coordinates) &&
+      gj.coordinates.length === 0) {
+    return emptyWKT[gj.type];
+  }
+  if (gj.type === 'GeometryCollection' && gj.geometries.length === 0) {
+    return 'GEOMETRYCOLLECTION EMPTY';
+  }
 
   switch (gj.type) {
     case 'Point':
