@@ -47,5 +47,22 @@ test('wellknown', function(t) {
         }
     }), 'POINT (42 20)', 'point equal');
 
+    t.equal(wellknown.stringify({
+        type: 'Point',
+        coordinates: []
+    }), 'POINT EMPTY', 'empty point');
+    t.equal(wellknown.stringify({
+        type: 'LineString',
+        coordinates: []
+    }), 'LINESTRING EMPTY', 'empty linestring');
+    t.equal(wellknown.stringify({
+        type: 'MultiPoint',
+        coordinates: []
+    }), 'MULTIPOINT EMPTY', 'empty multipoint');
+    t.equal(wellknown.stringify({
+        type: 'GeometryCollection',
+        geometries: []
+    }), 'GEOMETRYCOLLECTION EMPTY', 'empty geometrycollection');
+
     t.end();
 });
