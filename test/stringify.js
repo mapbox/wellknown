@@ -19,7 +19,15 @@ test('wellknown', function(t) {
         'MULTIPOINT (1 1, 2 3)',
         'MULTIPOLYGON (((30 20, 10 40, 45 40, 30 20)), ((15 5, 40 10, 10 20, 5 10, 15 5), (10 10, 15 10, 15 15, 10 10)))',
         'MULTILINESTRING ((30 10, 10 30, 40 40), (30 10, 10 30, 40 40))',
-        'GEOMETRYCOLLECTION (POINT (4 6), LINESTRING (4 6, 7 10))'
+        'GEOMETRYCOLLECTION (POINT (4 6), LINESTRING (4 6, 7 10))',
+        'POINT EMPTY',
+        'LINESTRING EMPTY',
+        'POLYGON EMPTY',
+        'MULTIPOINT EMPTY',
+        'MULTILINESTRING EMPTY',
+        'MULTIPOLYGON EMPTY',
+        'GEOMETRYCOLLECTION EMPTY',
+        'GEOMETRYCOLLECTION (POINT EMPTY, MULTIPOLYGON EMPTY)'
     ];
 
     fixtures.forEach(function(fix) {
